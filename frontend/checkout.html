@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Shreyas Foods</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">Shreyas<span>Foods</span></a>
+            <div id="nav-auth-container" style="display: flex; align-items: center;">
+                <!-- Loaded dynamically by main.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <h1 class="section-title" style="margin-bottom: 40px;">Checkout</h1>
+            
+            <div id="checkout-grid" class="cart-grid" style="display: none;">
+                <!-- Left: Shipping & Billing Details -->
+                <div>
+                    <!-- Address Card -->
+                    <div class="card" style="margin-bottom: 24px;">
+                        <h3 style="font-size: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                            Delivery Address
+                        </h3>
+                        <div class="form-group">
+                            <label for="delivery-address" class="form-label">Deliver To:</label>
+                            <textarea id="delivery-address" class="form-control" rows="4" placeholder="Enter your full shipping address..." required style="resize:none;"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Payment Card -->
+                    <div class="card">
+                        <h3 style="font-size: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                            Payment Method
+                        </h3>
+                        
+                        <div class="form-group" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; background: rgba(255,255,255,0.02); padding: 16px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color);" id="payment-cod-label">
+                                <input type="radio" name="payment_method" value="COD" checked style="accent-color: var(--primary);">
+                                <div>
+                                    <strong style="display:block; font-size:15px; margin-bottom: 2px;">Cash on Delivery</strong>
+                                    <span style="font-size: 13px; color: var(--text-secondary);">Pay in cash when your order arrives.</span>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; background: rgba(255,255,255,0.02); padding: 16px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color);" id="payment-card-label">
+                                <input type="radio" name="payment_method" value="Card" style="accent-color: var(--primary);">
+                                <div>
+                                    <strong style="display:block; font-size:15px; margin-bottom: 2px;">Credit / Debit Card (Simulated)</strong>
+                                    <span style="font-size: 13px; color: var(--text-secondary);">Simulate an online digital payment.</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Order Total & Confirmation -->
+                <div>
+                    <div class="card cart-summary-card">
+                        <h3 style="font-size: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                            Items in Order
+                        </h3>
+                        
+                        <div id="checkout-items" style="max-height: 250px; overflow-y: auto; margin-bottom: 20px; padding-right: 8px;">
+                            <!-- Items loaded dynamically -->
+                        </div>
+
+                        <div class="summary-row summary-total" style="border-top: 1px solid var(--border-color); padding-top: 16px;">
+                            <span>Grand Total</span>
+                            <span id="grand-total" style="color: var(--secondary); font-size: 24px; font-weight:800;">₹0.00</span>
+                        </div>
+
+                        <button id="place-order-btn" class="btn btn-success btn-lg" style="width: 100%; display: block; margin-top: 24px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);">
+                            Confirm & Place Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loader -->
+            <div id="checkout-loader" class="flex-center" style="min-height: 250px;">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Shreyas Foods. Crafted with premium web aesthetics.</p>
+        </div>
+    </footer>
+
+    <!-- Shared Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+
+    <!-- Checkout Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getUserInfo();
+            if (!user) {
+                showToast('Please login to checkout.', 'warning');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1000);
+                return;
+            }
+            
+            // Pre-populate address
+            document.getElementById('delivery-address').value = user.address || '';
+            
+            loadCheckoutDetails();
+            
+            document.getElementById('place-order-btn').addEventListener('click', handlePlaceOrder);
+        });
+
+        async function loadCheckoutDetails() {
+            const loader = document.getElementById('checkout-loader');
+            const grid = document.getElementById('checkout-grid');
+            const itemsContainer = document.getElementById('checkout-items');
+
+            try {
+                // Endpoint GET /api/cart
+                const cartItems = await apiRequest('cart');
+                loader.style.display = 'none';
+
+                if (!cartItems || cartItems.length === 0) {
+                    showToast('Your cart is empty. Redirecting to home...', 'warning');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1200);
+                    return;
+                }
+
+                itemsContainer.innerHTML = '';
+                let subtotal = 0;
+
+                cartItems.forEach(item => {
+                    subtotal += parseFloat(item.total_price);
+                    const food = item.food_item_details;
+                    
+                    const div = document.createElement('div');
+                    div.style.display = 'flex';
+                    div.style.justify = 'space-between';
+                    div.style.alignItems = 'center';
+                    div.style.marginBottom = '12px';
+                    div.innerHTML = `
+                        <div style="max-width: 70%;">
+                            <span style="font-weight:600; font-size:14px; display:block;">${food.name}</span>
+                            <span style="color:var(--text-muted); font-size:12px;">Qty: ${item.quantity} x ₹${parseFloat(food.price).toFixed(2)}</span>
+                        </div>
+                        <span style="font-weight:700; font-size:14px;">₹${parseFloat(item.total_price).toFixed(2)}</span>
+                    `;
+                    itemsContainer.appendChild(div);
+                });
+
+                // Calculate grand total
+                const deliveryFee = 30.00;
+                const taxRate = 18.00;
+                const grandTotal = subtotal + deliveryFee + taxRate;
+
+                document.getElementById('grand-total').textContent = `₹${grandTotal.toFixed(2)}`;
+                grid.style.display = 'grid';
+
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to retrieve checkout parameters.', 'danger');
+                loader.style.display = 'none';
+            }
+        }
+
+        async function handlePlaceOrder() {
+            const address = document.getElementById('delivery-address').value;
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            const placeBtn = document.getElementById('place-order-btn');
+
+            if (!address.trim()) {
+                showToast('Please specify a delivery address.', 'warning');
+                return;
+            }
+
+            placeBtn.disabled = true;
+            placeBtn.textContent = 'Processing Order...';
+
+            try {
+                // Endpoint POST /api/order/create
+                const order = await apiRequest('order/create', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        delivery_address: address,
+                        payment_method: paymentMethod
+                    })
+                });
+
+                showToast('Order placed successfully!', 'success');
+                updateCartBadge(); // Clear navbar count
+
+                setTimeout(() => {
+                    // Redirect customer to profile dashboard to track order
+                    window.location.href = `profile.html?track_order_id=${order.id}`;
+                }, 1500);
+
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'Failed to place order.', 'danger');
+                placeBtn.disabled = false;
+                placeBtn.textContent = 'Confirm & Place Order';
+            }
+        }
+    </script>
+</body>
+</html>

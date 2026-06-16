@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shreyas Foods - Premium Food Delivery</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">Shreyas<span>Foods</span></a>
+            <div id="nav-auth-container" style="display: flex; align-items: center;">
+                <!-- Loaded dynamically by main.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container">
+            <h1 class="hero-title">Delicious Meals, Delivered Fast.</h1>
+            <p class="hero-subtitle">Order from the finest local kitchens, including the famous Shreyas Foods special fusion catalog, delivered directly to your doorstep.</p>
+            
+            <div class="search-bar-container">
+                <input type="text" id="search-input" placeholder="Search restaurants by name...">
+                <button class="btn btn-primary" id="search-btn">Search</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Restaurant Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Explore Restaurants</h2>
+            
+            <!-- Filters -->
+            <div class="filters-container">
+                <div class="filters-group">
+                    <select id="city-filter" class="filter-select">
+                        <option value="">All Cities</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Chennai">Chennai</option>
+                    </select>
+
+                    <select id="cuisine-filter" class="filter-select">
+                        <option value="">All Cuisines</option>
+                        <option value="Indian Fusion">Indian Fusion</option>
+                        <option value="Italian">Italian</option>
+                        <option value="Chinese">Chinese</option>
+                        <option value="American">American</option>
+                    </select>
+
+                    <select id="rating-filter" class="filter-select">
+                        <option value="">Any Rating</option>
+                        <option value="4.5">4.5+ Stars</option>
+                        <option value="4.0">4.0+ Stars</option>
+                        <option value="3.5">3.5+ Stars</option>
+                    </select>
+
+                    <input type="text" id="location-filter" class="filter-select" placeholder="Search area/address..." style="width: 200px;">
+                </div>
+                
+                <button class="btn btn-secondary btn-sm" id="clear-filters-btn">Clear Filters</button>
+            </div>
+
+            <!-- Loader -->
+            <div id="loader" class="flex-center" style="min-height: 200px; display: none;">
+                <div class="loading-spinner"></div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" style="text-align: center; padding: 60px 0; color: var(--text-secondary); display: none;">
+                <h3 style="font-size: 20px; margin-bottom: 8px;">No Restaurants Found</h3>
+                <p>Try refining your search keywords or clearing filters.</p>
+            </div>
+
+            <!-- Restaurant Grid -->
+            <div id="restaurants-grid" class="grid-3">
+                <!-- Loaded dynamically by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Shreyas Foods. Crafted with premium web aesthetics.</p>
+        </div>
+    </footer>
+
+    <!-- Shared Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+
+    <!-- Home Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRestaurants();
+            
+            // Event Listeners for search/filters
+            document.getElementById('search-btn').addEventListener('click', loadRestaurants);
+            document.getElementById('search-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') loadRestaurants();
+            });
+            document.getElementById('city-filter').addEventListener('change', loadRestaurants);
+            document.getElementById('cuisine-filter').addEventListener('change', loadRestaurants);
+            document.getElementById('rating-filter').addEventListener('change', loadRestaurants);
+            document.getElementById('location-filter').addEventListener('input', loadRestaurants);
+            
+            document.getElementById('clear-filters-btn').addEventListener('click', () => {
+                document.getElementById('search-input').value = '';
+                document.getElementById('city-filter').value = '';
+                document.getElementById('cuisine-filter').value = '';
+                document.getElementById('rating-filter').value = '';
+                document.getElementById('location-filter').value = '';
+                loadRestaurants();
+            });
+        });
+
+        async function loadRestaurants() {
+            const grid = document.getElementById('restaurants-grid');
+            const loader = document.getElementById('loader');
+            const emptyState = document.getElementById('empty-state');
+            
+            grid.innerHTML = '';
+            loader.style.display = 'flex';
+            emptyState.style.display = 'none';
+
+            // Gather filter values
+            const search = document.getElementById('search-input').value;
+            const city = document.getElementById('city-filter').value;
+            const cuisine = document.getElementById('cuisine-filter').value;
+            const rating = document.getElementById('rating-filter').value;
+            const location = document.getElementById('location-filter').value;
+
+            // Construct query parameters
+            let params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (city) params.append('city', city);
+            if (cuisine) params.append('cuisine', cuisine);
+            if (rating) params.append('rating', rating);
+            if (location) params.append('location', location);
+
+            try {
+                const endpoint = `restaurants/?${params.toString()}`;
+                const restaurants = await apiRequest(endpoint);
+                
+                loader.style.display = 'none';
+
+                if (!restaurants || restaurants.length === 0) {
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                restaurants.forEach(rest => {
+                    // Default mockup image or file upload if available
+                    const imgUrl = rest.image ? rest.image : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=600';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'card card-hover restaurant-card';
+                    card.innerHTML = `
+                        <div class="restaurant-img-wrapper">
+                            <img class="restaurant-img" src="${imgUrl}" alt="${rest.name}">
+                        </div>
+                        <div class="restaurant-info">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                                <h3 style="font-size: 20px;">${rest.name}</h3>
+                                <span style="font-size:12px; font-weight:600; color:var(--primary);">${rest.city}</span>
+                            </div>
+                            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 12px;">${rest.address}</p>
+                            <div class="restaurant-meta">
+                                <span class="badge badge-primary">${rest.cuisine}</span>
+                                <div class="restaurant-rating">
+                                    <span>★</span> ${rest.rating || 'N/A'}
+                                </div>
+                            </div>
+                            <a href="restaurant.html?id=${rest.id}" class="btn btn-secondary btn-sm" style="margin-top: 16px; width: 100%; text-align: center; display: block;">
+                                View Menu
+                            </a>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+            } catch (err) {
+                loader.style.display = 'none';
+                emptyState.style.display = 'block';
+                emptyState.innerHTML = `<h3 style="color:var(--danger)">Failed to load restaurants</h3><p>${err.message}</p>`;
+                showToast('Failed to load restaurants.', 'danger');
+            }
+        }
+    </script>
+</body>
+</html>

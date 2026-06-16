@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Shreyas Foods</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">Shreyas<span>Foods</span></a>
+            <div id="nav-auth-container" style="display: flex; align-items: center;">
+                <!-- Loaded dynamically by main.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="auth-wrapper">
+        <div class="card auth-card" style="margin: 20px 0;">
+            <div class="auth-header">
+                <h1>Create Account</h1>
+                <p>Join Shreyas Foods today</p>
+            </div>
+            
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Choose a username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="text" id="phone" class="form-control" placeholder="Enter your contact number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="address" class="form-label">Delivery/Office Address</label>
+                    <textarea id="address" class="form-control" rows="3" placeholder="Enter your delivery address" required style="resize: none;"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Create a strong password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="user-type" class="form-label">I want to sign up as a:</label>
+                    <select id="user-type" class="form-control" style="background-color: var(--bg-surface);">
+                        <option value="customer">Customer (Order Food)</option>
+                        <option value="owner">Restaurant Owner (Sell Food)</option>
+                    </select>
+                </div>
+
+                <div id="error-message" style="color: var(--danger); margin-bottom: 20px; font-size: 14px; font-weight: 500; display: none; white-space: pre-line;">
+                    <!-- Error text here -->
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
+                    Create Account
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 24px; color: var(--text-secondary); font-size: 14px;">
+                Already have an account? <a href="login.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Log In</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Shreyas Foods. Crafted with premium web aesthetics.</p>
+        </div>
+    </footer>
+
+    <!-- Shared Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    
+    <!-- Registration Logic -->
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const password = document.getElementById('password').value;
+            const user_type = document.getElementById('user-type').value;
+            
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.style.display = 'none';
+
+            try {
+                await apiRequest('register/', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, email, phone, address, password, user_type })
+                });
+
+                showToast('Registration successful! Redirecting to login...', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+
+            } catch (err) {
+                errorDiv.textContent = err.message || 'Registration failed. Please try again.';
+                errorDiv.style.display = 'block';
+                showToast('Registration failed.', 'danger');
+            }
+        });
+    </script>
+</body>
+</html>

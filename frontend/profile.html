@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Shreyas Foods</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">Shreyas<span>Foods</span></a>
+            <div id="nav-auth-container" style="display: flex; align-items: center;">
+                <!-- Loaded dynamically by main.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <h1 class="section-title" style="margin-bottom: 40px;">Customer Dashboard</h1>
+
+            <div class="dashboard-grid">
+                <!-- Sidebar: Tabs and Profile Info -->
+                <div class="dashboard-sidebar">
+                    <button class="db-tab-btn active" id="tab-orders-btn">My Orders</button>
+                    <button class="db-tab-btn" id="tab-profile-btn">Profile Settings</button>
+                    
+                    <!-- Quick Profile Card (ReadOnly preview) -->
+                    <div class="card" style="margin-top: 24px; padding: 20px;">
+                        <h4 style="font-size: 15px; margin-bottom: 12px; color: var(--text-secondary);">Your Profile</h4>
+                        <div style="font-size: 13px; display: flex; flex-direction: column; gap: 8px;">
+                            <p><strong>Username:</strong> <span id="side-username">...</span></p>
+                            <p><strong>Email:</strong> <span id="side-email">...</span></p>
+                            <p><strong>Phone:</strong> <span id="side-phone">...</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Area -->
+                <div>
+                    <!-- Order Tracker Box (Appears when tracking an order) -->
+                    <div class="card" id="tracking-card" style="display: none; margin-bottom: 32px; border-color: var(--primary);">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="font-size: 20px;">Track Order #<span id="track-id">0</span></h3>
+                            <button class="btn btn-secondary btn-sm" onclick="closeTracker()">Hide Tracker</button>
+                        </div>
+                        
+                        <div class="tracking-steps">
+                            <div class="step-bar" id="step-bar" style="width: 0%;"></div>
+                            
+                            <div class="tracking-step" id="step-pending">
+                                <div class="step-indicator">1</div>
+                                <span class="step-label">Pending</span>
+                            </div>
+                            
+                            <div class="tracking-step" id="step-preparing">
+                                <div class="step-indicator">2</div>
+                                <span class="step-label">Preparing</span>
+                            </div>
+                            
+                            <div class="tracking-step" id="step-delivery">
+                                <div class="step-indicator">3</div>
+                                <span class="step-label">Out for Delivery</span>
+                            </div>
+                            
+                            <div class="tracking-step" id="step-delivered">
+                                <div class="step-indicator">4</div>
+                                <span class="step-label">Delivered</span>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(255,255,255,0.02); padding: 16px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color); font-size:14px;">
+                            <p><strong>Delivery Address:</strong> <span id="track-address">...</span></p>
+                            <p style="margin-top: 6px;"><strong>Payment Status:</strong> <span id="track-payment" class="badge">Pending</span></p>
+                        </div>
+                    </div>
+
+                    <!-- TAB 1: Orders Content -->
+                    <div id="content-orders">
+                        <div class="card">
+                            <h2 style="font-size: 22px; margin-bottom: 24px;">Order History</h2>
+                            
+                            <div id="orders-loader" class="flex-center" style="min-height: 150px; display: none;">
+                                <div class="loading-spinner"></div>
+                            </div>
+                            
+                            <div id="no-orders-msg" style="text-align: center; padding: 40px; color: var(--text-secondary); display: none;">
+                                You haven't placed any orders yet.
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="db-table" id="orders-table" style="display: none;">
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Date</th>
+                                            <th>Items Summary</th>
+                                            <th>Total Price</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="orders-tbody">
+                                        <!-- Loaded by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: Profile Settings Content -->
+                    <div id="content-profile" style="display: none;">
+                        <div class="card">
+                            <h2 style="font-size: 22px; margin-bottom: 24px;">Profile Settings</h2>
+                            
+                            <form id="profile-form">
+                                <div class="form-group">
+                                    <label for="prof-username" class="form-label">Username (Read-Only)</label>
+                                    <input type="text" id="prof-username" class="form-control" disabled>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="prof-email" class="form-label">Email Address</label>
+                                    <input type="email" id="prof-email" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="prof-phone" class="form-label">Phone Number</label>
+                                    <input type="text" id="prof-phone" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="prof-address" class="form-label">Default Shipping Address</label>
+                                    <textarea id="prof-address" class="form-control" rows="4" required style="resize:none;"></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" id="save-profile-btn" style="margin-top: 10px;">
+                                    Save Changes
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Shreyas Foods. Crafted with premium web aesthetics.</p>
+        </div>
+    </footer>
+
+    <!-- Shared Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+
+    <!-- Dashboard Scripts -->
+    <script>
+        let trackingInterval = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getUserInfo();
+            if (!user) {
+                showToast('Please login to access your dashboard.', 'warning');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1000);
+                return;
+            }
+
+            // Prefill Sidebar details
+            document.getElementById('side-username').textContent = user.username;
+            document.getElementById('side-email').textContent = user.email || 'N/A';
+            document.getElementById('side-phone').textContent = user.phone || 'N/A';
+
+            // Prefill Form details
+            document.getElementById('prof-username').value = user.username;
+            document.getElementById('prof-email').value = user.email || '';
+            document.getElementById('prof-phone').value = user.phone || '';
+            document.getElementById('prof-address').value = user.address || '';
+
+            loadOrders();
+
+            // Tab Switching
+            const btnOrders = document.getElementById('tab-orders-btn');
+            const btnProfile = document.getElementById('tab-profile-btn');
+            const contentOrders = document.getElementById('content-orders');
+            const contentProfile = document.getElementById('content-profile');
+
+            btnOrders.addEventListener('click', () => {
+                btnOrders.classList.add('active');
+                btnProfile.classList.remove('active');
+                contentOrders.style.display = 'block';
+                contentProfile.style.display = 'none';
+            });
+
+            btnProfile.addEventListener('click', () => {
+                btnProfile.classList.add('active');
+                btnOrders.classList.remove('active');
+                contentProfile.style.display = 'block';
+                contentOrders.style.display = 'none';
+            });
+
+            // Form Submit for Profile Update
+            document.getElementById('profile-form').addEventListener('submit', handleProfileUpdate);
+
+            // Check if track_order_id is in query string (from checkout redirect)
+            const urlParams = new URLSearchParams(window.location.search);
+            const trackOrderId = urlParams.get('track_order_id');
+            if (trackOrderId) {
+                startTracking(trackOrderId);
+            }
+        });
+
+        async function loadOrders() {
+            const loader = document.getElementById('orders-loader');
+            const table = document.getElementById('orders-table');
+            const tbody = document.getElementById('orders-tbody');
+            const noOrdersMsg = document.getElementById('no-orders-msg');
+
+            loader.style.display = 'flex';
+            table.style.display = 'none';
+            noOrdersMsg.style.display = 'none';
+
+            try {
+                // Endpoint GET /api/orders
+                const orders = await apiRequest('orders');
+                loader.style.display = 'none';
+
+                if (!orders || orders.length === 0) {
+                    noOrdersMsg.style.display = 'block';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                orders.forEach(order => {
+                    // Create items description
+                    const itemsSummary = order.items.map(i => `${i.quantity}x ${i.food_item_name}`).join(', ');
+                    
+                    let statusBadge = '';
+                    if (order.status === 'Delivered') statusBadge = `<span class="badge badge-success">Delivered</span>`;
+                    else if (order.status === 'Cancelled') statusBadge = `<span class="badge badge-danger">Cancelled</span>`;
+                    else if (order.status === 'Out for delivery') statusBadge = `<span class="badge badge-primary">Out for Delivery</span>`;
+                    else statusBadge = `<span class="badge badge-warning">${order.status}</span>`;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight: 700;">#${order.id}</td>
+                        <td style="font-size:13px; color:var(--text-secondary);">${new Date(order.created_at).toLocaleDateString()}</td>
+                        <td style="font-size:14px; max-width: 250px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${itemsSummary}">${itemsSummary}</td>
+                        <td style="font-weight: 700; color: var(--secondary);">₹${parseFloat(order.total_amount).toFixed(2)}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm" onclick="startTracking(${order.id})">
+                                Track
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                table.style.display = 'table';
+
+            } catch (err) {
+                console.error(err);
+                loader.style.display = 'none';
+                noOrdersMsg.textContent = 'Failed to load order history.';
+                noOrdersMsg.style.display = 'block';
+            }
+        }
+
+        async function handleProfileUpdate(e) {
+            e.preventDefault();
+            const email = document.getElementById('prof-email').value;
+            const phone = document.getElementById('prof-phone').value;
+            const address = document.getElementById('prof-address').value;
+            const saveBtn = document.getElementById('save-profile-btn');
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving Changes...';
+
+            try {
+                // Endpoint PUT /api/accounts/profile/
+                const updatedUser = await apiRequest('accounts/profile/', {
+                    method: 'PUT',
+                    body: JSON.stringify({ email, phone, address })
+                });
+
+                // Update local storage representation
+                const user = getUserInfo();
+                user.email = updatedUser.email;
+                user.phone = updatedUser.phone;
+                user.address = updatedUser.address;
+                localStorage.setItem('user_info', JSON.stringify(user));
+
+                // Update sidebar indicators
+                document.getElementById('side-email').textContent = updatedUser.email;
+                document.getElementById('side-phone').textContent = updatedUser.phone;
+
+                showToast('Profile updated successfully!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'Failed to update profile.', 'danger');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save Changes';
+            }
+        }
+
+        // Live Order Tracking Logic
+        function startTracking(orderId) {
+            if (trackingInterval) clearInterval(trackingInterval);
+            
+            // Instantly trigger view update
+            fetchAndRenderTracking(orderId);
+            
+            // Poll for updates every 5 seconds (standard polling for tracking)
+            trackingInterval = setInterval(() => {
+                fetchAndRenderTracking(orderId);
+            }, 5000);
+            
+            // Scroll to the tracker section smoothly
+            document.getElementById('tracking-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function fetchAndRenderTracking(orderId) {
+            const card = document.getElementById('tracking-card');
+            
+            try {
+                // Endpoint GET /api/orders/<id>/
+                const order = await apiRequest(`orders/${orderId}/`);
+                
+                document.getElementById('track-id').textContent = order.id;
+                document.getElementById('track-address').textContent = order.delivery_address;
+                
+                const pmtBadge = document.getElementById('track-payment');
+                pmtBadge.textContent = order.payment_status;
+                if (order.payment_status === 'Completed') {
+                    pmtBadge.className = 'badge badge-success';
+                } else if (order.payment_status === 'Failed') {
+                    pmtBadge.className = 'badge badge-danger';
+                } else {
+                    pmtBadge.className = 'badge badge-warning';
+                }
+
+                // Render Tracking Steps
+                const stepPending = document.getElementById('step-pending');
+                const stepPreparing = document.getElementById('step-preparing');
+                const stepDelivery = document.getElementById('step-delivery');
+                const stepDelivered = document.getElementById('step-delivered');
+                const progressBar = document.getElementById('step-bar');
+
+                // Clear previous classes
+                [stepPending, stepPreparing, stepDelivery, stepDelivered].forEach(s => {
+                    s.classList.remove('active', 'completed');
+                });
+
+                let progressWidth = '0%';
+
+                if (order.status === 'Pending') {
+                    stepPending.classList.add('active');
+                    progressWidth = '0%';
+                } else if (order.status === 'Preparing') {
+                    stepPending.classList.add('completed');
+                    stepPreparing.classList.add('active');
+                    progressWidth = '33%';
+                } else if (order.status === 'Out for delivery') {
+                    stepPending.classList.add('completed');
+                    stepPreparing.classList.add('completed');
+                    stepDelivery.classList.add('active');
+                    progressWidth = '66%';
+                } else if (order.status === 'Delivered') {
+                    stepPending.classList.add('completed');
+                    stepPreparing.classList.add('completed');
+                    stepDelivery.classList.add('completed');
+                    stepDelivered.classList.add('completed');
+                    progressWidth = '100%';
+                    // Clear tracking once delivered
+                    clearInterval(trackingInterval);
+                } else if (order.status === 'Cancelled') {
+                    stepPending.classList.add('completed');
+                    stepPreparing.innerHTML = `<div class="step-indicator" style="background-color:var(--danger); border-color:var(--danger); color:white;">✕</div><span class="step-label">Cancelled</span>`;
+                    progressWidth = '33%';
+                    progressBar.style.backgroundColor = 'var(--danger)';
+                    clearInterval(trackingInterval);
+                }
+
+                progressBar.style.width = progressWidth;
+                card.style.display = 'block';
+
+            } catch (err) {
+                console.error(err);
+                showToast('Tracking updates failed.', 'danger');
+                clearInterval(trackingInterval);
+            }
+        }
+
+        function closeTracker() {
+            if (trackingInterval) clearInterval(trackingInterval);
+            document.getElementById('tracking-card').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

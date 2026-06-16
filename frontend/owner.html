@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard - Shreyas Foods</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">Shreyas<span>Foods</span></a>
+            <div id="nav-auth-container" style="display: flex; align-items: center;">
+                <!-- Loaded dynamically by main.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <h1 class="section-title" style="margin-bottom: 40px;">Restaurant Owner Panel</h1>
+
+            <!-- Stats Row -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="color: var(--text-secondary); font-size: 14px;">Total Orders</h4>
+                    <p class="stat-val" id="stats-orders">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: var(--text-secondary); font-size: 14px;">Total Revenue</h4>
+                    <p class="stat-val" id="stats-revenue">₹0.00</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: var(--text-secondary); font-size: 14px;">Unique Customers</h4>
+                    <p class="stat-val" id="stats-customers">0</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Sidebar tabs -->
+                <div class="dashboard-sidebar">
+                    <button class="db-tab-btn active" id="tab-manage-orders-btn">Manage Orders</button>
+                    <button class="db-tab-btn" id="tab-manage-menu-btn">Manage Food Menu</button>
+                </div>
+
+                <!-- Main Area -->
+                <div>
+                    <!-- TAB 1: Manage Orders -->
+                    <div id="content-manage-orders">
+                        <div class="card">
+                            <h2 style="font-size: 22px; margin-bottom: 24px;">Customer Orders</h2>
+                            
+                            <div class="table-responsive">
+                                <table class="db-table" id="owner-orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Items Summary</th>
+                                            <th>Total Price</th>
+                                            <th>Address</th>
+                                            <th>Current Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="owner-orders-tbody">
+                                        <!-- Loaded by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: Manage Menu -->
+                    <div id="content-manage-menu" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h2 style="font-size: 22px;">Menu Management</h2>
+                            <button class="btn btn-primary btn-sm" onclick="showAddFoodForm()">+ Add Food Item</button>
+                        </div>
+
+                        <!-- Add/Edit Food Item Card (Form Toggle) -->
+                        <div class="card" id="food-form-card" style="display: none; margin-bottom: 32px; border-color: var(--primary);">
+                            <h3 id="food-form-title" style="font-size: 18px; margin-bottom: 20px;">Add Food Item</h3>
+                            <form id="food-form">
+                                <input type="hidden" id="food-id">
+                                
+                                <div class="form-group">
+                                    <label for="food-restaurant" class="form-label">Select Restaurant</label>
+                                    <select id="food-restaurant" class="form-control" style="background-color: var(--bg-surface);" required>
+                                        <!-- Loaded dynamically -->
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="food-name" class="form-label">Food Name</label>
+                                    <input type="text" id="food-name" class="form-control" placeholder="e.g. Tandoori Roti" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="food-category" class="form-label">Category</label>
+                                    <select id="food-category" class="form-control" style="background-color: var(--bg-surface);" required>
+                                        <option value="Starter">Starter</option>
+                                        <option value="Main Course">Main Course</option>
+                                        <option value="Dessert">Dessert</option>
+                                        <option value="Beverage">Beverage</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="food-price" class="form-label">Price (₹)</label>
+                                    <input type="number" step="0.01" id="food-price" class="form-control" placeholder="Price in ₹" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="food-description" class="form-label">Description</label>
+                                    <textarea id="food-description" class="form-control" rows="3" placeholder="Brief food description..." required style="resize:none;"></textarea>
+                                </div>
+
+                                <div style="display: flex; gap: 16px;">
+                                    <button type="submit" class="btn btn-success" id="food-submit-btn">Save Item</button>
+                                    <button type="button" class="btn btn-secondary" onclick="hideFoodForm()">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Food Catalog Table -->
+                        <div class="card">
+                            <div class="table-responsive">
+                                <table class="db-table" id="owner-menu-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Food Item</th>
+                                            <th>Category</th>
+                                            <th>Price</th>
+                                            <th>Restaurant</th>
+                                            <th>Availability</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="owner-menu-tbody">
+                                        <!-- Loaded by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Shreyas Foods. Crafted with premium web aesthetics.</p>
+        </div>
+    </footer>
+
+    <!-- Shared Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+
+    <!-- Dashboard Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getUserInfo();
+            if (!user || user.user_type !== 'owner') {
+                showToast('Access Denied. Owner account required.', 'danger');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1200);
+                return;
+            }
+
+            loadStats();
+            loadOwnerOrders();
+            loadOwnerMenu();
+            loadOwnerRestaurants();
+
+            // Tab Switching
+            const btnOrders = document.getElementById('tab-manage-orders-btn');
+            const btnMenu = document.getElementById('tab-manage-menu-btn');
+            const contentOrders = document.getElementById('content-manage-orders');
+            const contentMenu = document.getElementById('content-manage-menu');
+
+            btnOrders.addEventListener('click', () => {
+                btnOrders.classList.add('active');
+                btnMenu.classList.remove('active');
+                contentOrders.style.display = 'block';
+                contentMenu.style.display = 'none';
+            });
+
+            btnMenu.addEventListener('click', () => {
+                btnMenu.classList.add('active');
+                btnOrders.classList.remove('active');
+                contentMenu.style.display = 'block';
+                contentOrders.style.display = 'none';
+            });
+
+            // Food Form Submit listener
+            document.getElementById('food-form').addEventListener('submit', handleFoodSubmit);
+        });
+
+        async function loadStats() {
+            try {
+                // Endpoint GET /api/owner/stats/
+                const stats = await apiRequest('owner/stats/');
+                document.getElementById('stats-orders').textContent = stats.total_orders;
+                document.getElementById('stats-revenue').textContent = `₹${stats.total_revenue.toFixed(2)}`;
+                document.getElementById('stats-customers').textContent = stats.total_customers;
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to load dashboard statistics.', 'danger');
+            }
+        }
+
+        async function loadOwnerOrders() {
+            const tbody = document.getElementById('owner-orders-tbody');
+            try {
+                // Endpoint GET /api/owner/orders/
+                const orders = await apiRequest('owner/orders/');
+                tbody.innerHTML = '';
+                
+                if (orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No orders placed yet.</td></tr>';
+                    return;
+                }
+
+                orders.forEach(order => {
+                    const summary = order.items.map(i => `${i.quantity}x ${i.food_item_name}`).join(', ');
+                    
+                    tbody.appendChild(createOrderRow(order, summary));
+                });
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--danger);">Failed to load orders.</td></tr>';
+            }
+        }
+
+        function createOrderRow(order, summary) {
+            const tr = document.createElement('tr');
+            
+            // Build Status drop down menu
+            let statusSelect = `
+                <select class="filter-select" onchange="updateOrderStatus(${order.id}, this.value)" style="padding: 4px 8px; font-size:13px;">
+                    <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                    <option value="Preparing" ${order.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
+                    <option value="Out for delivery" ${order.status === 'Out for delivery' ? 'selected' : ''}>Out for delivery</option>
+                    <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                    <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                </select>
+            `;
+
+            tr.innerHTML = `
+                <td style="font-weight: 700;">#${order.id}</td>
+                <td>${order.user_username}</td>
+                <td style="font-size:13px; max-width: 180px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">${summary}</td>
+                <td style="font-weight: 700; color: var(--secondary);">₹${parseFloat(order.total_amount).toFixed(2)}</td>
+                <td style="font-size:13px; max-width: 150px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${order.delivery_address}">${order.delivery_address}</td>
+                <td><span class="badge ${order.status === 'Delivered' ? 'badge-success' : order.status === 'Cancelled' ? 'badge-danger' : 'badge-warning'}">${order.status}</span></td>
+                <td>${statusSelect}</td>
+            `;
+            return tr;
+        }
+
+        async function updateOrderStatus(orderId, newStatus) {
+            try {
+                // Endpoint PUT /api/owner/orders/<id>/
+                await apiRequest(`owner/orders/${orderId}/`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: newStatus })
+                });
+                showToast(`Order #${orderId} updated to ${newStatus}.`, 'success');
+                loadStats();        // Refresh stats
+                loadOwnerOrders();  // Refresh order table
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to update order status.', 'danger');
+            }
+        }
+
+        async function loadOwnerMenu() {
+            const tbody = document.getElementById('owner-menu-tbody');
+            try {
+                // Endpoint GET /api/owner/food-items/
+                const foodItems = await apiRequest('owner/food-items/');
+                tbody.innerHTML = '';
+
+                if (foodItems.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No menu items found.</td></tr>';
+                    return;
+                }
+
+                foodItems.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.id}</td>
+                        <td style="font-weight:600;">${item.name}</td>
+                        <td><span class="badge badge-primary" style="font-size:10px;">${item.category}</span></td>
+                        <td style="font-weight:700; color:var(--secondary);">₹${parseFloat(item.price).toFixed(2)}</td>
+                        <td id="restaurant-name-cell-${item.restaurant}">Loading...</td>
+                        <td>
+                            <label style="display:flex; align-items:center; gap:8px;">
+                                <input type="checkbox" ${item.is_available ? 'checked' : ''} onchange="toggleAvailability(${item.id}, this.checked)" style="accent-color:var(--primary);">
+                                <span style="font-size:12px;">${item.is_available ? 'Available' : 'Unavailable'}</span>
+                            </label>
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn btn-secondary btn-sm" onclick="showEditFoodForm(${JSON.stringify(item).replace(/"/g, '&quot;')})" style="padding:4px 8px;">Edit</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteFoodItem(${item.id})" style="padding:4px 8px;">Delete</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                    
+                    // Fetch restaurant details for column cell display
+                    fetchRestaurantCellName(item.restaurant);
+                });
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--danger);">Failed to load menu list.</td></tr>';
+            }
+        }
+
+        const restaurantNamesCache = {};
+        async function fetchRestaurantCellName(restaurantId) {
+            if (restaurantNamesCache[restaurantId]) {
+                const cell = document.getElementById(`restaurant-name-cell-${restaurantId}`);
+                if (cell) cell.textContent = restaurantNamesCache[restaurantId];
+                return;
+            }
+            try {
+                const rest = await apiRequest(`restaurants/${restaurantId}/`);
+                restaurantNamesCache[restaurantId] = rest.name;
+                const cell = document.getElementById(`restaurant-name-cell-${restaurantId}`);
+                if (cell) cell.textContent = rest.name;
+            } catch (err) {
+                const cell = document.getElementById(`restaurant-name-cell-${restaurantId}`);
+                if (cell) cell.textContent = 'Unknown';
+            }
+        }
+
+        async function loadOwnerRestaurants() {
+            const select = document.getElementById('food-restaurant');
+            try {
+                // Endpoint GET /api/restaurants/owner/
+                const restaurants = await apiRequest('restaurants/owner/');
+                select.innerHTML = '';
+                restaurants.forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.textContent = r.name;
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function toggleAvailability(itemId, checked) {
+            try {
+                // Endpoint PUT /api/owner/food-items/<id>/
+                await apiRequest(`owner/food-items/${itemId}/`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ is_available: checked })
+                });
+                showToast('Availability updated.', 'success');
+                loadOwnerMenu();
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to toggle availability.', 'danger');
+            }
+        }
+
+        function showAddFoodForm() {
+            document.getElementById('food-form-card').style.display = 'block';
+            document.getElementById('food-form-title').textContent = 'Add Food Item';
+            document.getElementById('food-id').value = '';
+            document.getElementById('food-name').value = '';
+            document.getElementById('food-price').value = '';
+            document.getElementById('food-description').value = '';
+            document.getElementById('food-category').value = 'Main Course';
+            document.getElementById('food-submit-btn').textContent = 'Add Item';
+            document.getElementById('food-restaurant').disabled = false;
+            
+            document.getElementById('food-form-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showEditFoodForm(item) {
+            document.getElementById('food-form-card').style.display = 'block';
+            document.getElementById('food-form-title').textContent = 'Edit Food Item';
+            document.getElementById('food-id').value = item.id;
+            document.getElementById('food-name').value = item.name;
+            document.getElementById('food-price').value = item.price;
+            document.getElementById('food-description').value = item.description || '';
+            document.getElementById('food-category').value = item.category;
+            document.getElementById('food-restaurant').value = item.restaurant;
+            document.getElementById('food-restaurant').disabled = true; // Cannot move items between restaurants
+            document.getElementById('food-submit-btn').textContent = 'Save Changes';
+            
+            document.getElementById('food-form-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function hideFoodForm() {
+            document.getElementById('food-form-card').style.display = 'none';
+        }
+
+        async function handleFoodSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('food-id').value;
+            const restaurant = document.getElementById('food-restaurant').value;
+            const name = document.getElementById('food-name').value;
+            const category = document.getElementById('food-category').value;
+            const price = parseFloat(document.getElementById('food-price').value);
+            const description = document.getElementById('food-description').value;
+
+            const payload = { restaurant: parseInt(restaurant), name, category, price, description };
+
+            try {
+                if (id) {
+                    // Edit existing item: PUT /api/owner/food-items/<id>/
+                    await apiRequest(`owner/food-items/${id}/`, {
+                        method: 'PUT',
+                        body: JSON.stringify(payload)
+                    });
+                    showToast('Food item updated successfully!', 'success');
+                } else {
+                    // Create new item: POST /api/owner/food-items/
+                    await apiRequest('owner/food-items/', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    showToast('Food item added successfully!', 'success');
+                }
+
+                hideFoodForm();
+                loadOwnerMenu(); // Reload menu table
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'Failed to save food item.', 'danger');
+            }
+        }
+
+        async function deleteFoodItem(itemId) {
+            if (!confirm('Are you sure you want to delete this menu item?')) return;
+
+            try {
+                // Endpoint DELETE /api/owner/food-items/<id>/
+                await apiRequest(`owner/food-items/${itemId}/`, {
+                    method: 'DELETE'
+                });
+                showToast('Menu item deleted successfully.', 'warning');
+                loadOwnerMenu();
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to delete food item.', 'danger');
+            }
+        }
+    </script>
+</body>
+</html>

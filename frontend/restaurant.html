@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Menu - Shreyas Foods</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="index.html" class="logo">Shreyas<span>Foods</span></a>
+            <div id="nav-auth-container" style="display: flex; align-items: center;">
+                <!-- Loaded dynamically by main.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Restaurant Header Banner -->
+    <header class="menu-header">
+        <div class="container menu-header-grid">
+            <div class="menu-restaurant-info">
+                <span class="badge badge-primary" id="restaurant-cuisine" style="margin-bottom: 12px;">Cuisine</span>
+                <h1 id="restaurant-name">Loading Restaurant...</h1>
+                <p id="restaurant-address">...</p>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div class="restaurant-rating" style="font-size: 18px;">
+                        <span style="font-size: 22px;">★</span> <span id="restaurant-rating">0.0</span>
+                    </div>
+                </div>
+            </div>
+            <div id="restaurant-banner-img" style="width: 100%; height: 180px; border-radius: var(--border-radius-md); overflow:hidden; background-color:#1e293b;">
+                <img src="" alt="Restaurant Banner" id="restaurant-img" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+            </div>
+        </div>
+    </header>
+
+    <!-- Menu & Reviews Section -->
+    <section class="section">
+        <div class="container">
+            <!-- Tabs Menu/Reviews -->
+            <div class="menu-tabs">
+                <button class="menu-tab active" id="tab-menu-btn">Menu Item List</button>
+                <button class="menu-tab" id="tab-reviews-btn">Customer Reviews</button>
+            </div>
+
+            <!-- Tab 1: Menu List -->
+            <div id="menu-tab-content">
+                <!-- Food Categories Filters -->
+                <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;" id="category-filters">
+                    <button class="btn btn-primary btn-sm category-btn" data-category="All">All Categories</button>
+                    <button class="btn btn-secondary btn-sm category-btn" data-category="Starter">Starters</button>
+                    <button class="btn btn-secondary btn-sm category-btn" data-category="Main Course">Main Course</button>
+                    <button class="btn btn-secondary btn-sm category-btn" data-category="Dessert">Desserts</button>
+                    <button class="btn btn-secondary btn-sm category-btn" data-category="Beverage">Beverages</button>
+                </div>
+
+                <div id="menu-items-container">
+                    <!-- Food items loaded by JS -->
+                </div>
+            </div>
+
+            <!-- Tab 2: Reviews Panel -->
+            <div id="reviews-tab-content" style="display: none;">
+                <div class="reviews-grid">
+                    <!-- Submit Review Card -->
+                    <div>
+                        <div class="card" style="position: sticky; top: 104px;">
+                            <h3 style="font-size: 20px; margin-bottom: 20px;">Submit your Review</h3>
+                            <form id="review-form">
+                                <div class="form-group">
+                                    <label class="form-label">Rating Score</label>
+                                    <select id="review-rating" class="form-control" style="background-color: var(--bg-surface);">
+                                        <option value="5">★★★★★ (5 Stars)</option>
+                                        <option value="4">★★★★☆ (4 Stars)</option>
+                                        <option value="3">★★★☆☆ (3 Stars)</option>
+                                        <option value="2">★★☆☆☆ (2 Stars)</option>
+                                        <option value="1">★☆☆☆☆ (1 Star)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="review-comment" class="form-label">Review Comment</label>
+                                    <textarea id="review-comment" class="form-control" rows="4" placeholder="Share your dining experience..." required style="resize:none;"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    Submit Review
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Reviews List -->
+                    <div>
+                        <h3 style="font-size: 22px; margin-bottom: 16px;">What Customers Say</h3>
+                        <div id="reviews-list-container">
+                            <!-- Reviews loaded by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Shreyas Foods. Crafted with premium web aesthetics.</p>
+        </div>
+    </footer>
+
+    <!-- Shared Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+
+    <!-- Page Logic -->
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const restaurantId = urlParams.get('id');
+        let allFoodItems = [];
+        let currentCategory = 'All';
+
+        if (!restaurantId) {
+            window.location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRestaurantDetails();
+            loadMenu();
+            loadReviews();
+
+            // Tab Switching
+            const tabMenuBtn = document.getElementById('tab-menu-btn');
+            const tabReviewsBtn = document.getElementById('tab-reviews-btn');
+            const menuContent = document.getElementById('menu-tab-content');
+            const reviewsContent = document.getElementById('reviews-tab-content');
+
+            tabMenuBtn.addEventListener('click', () => {
+                tabMenuBtn.classList.add('active');
+                tabReviewsBtn.classList.remove('active');
+                menuContent.style.display = 'block';
+                reviewsContent.style.display = 'none';
+            });
+
+            tabReviewsBtn.addEventListener('click', () => {
+                tabReviewsBtn.classList.add('active');
+                tabMenuBtn.classList.remove('active');
+                reviewsContent.style.display = 'block';
+                menuContent.style.display = 'none';
+            });
+
+            // Category Filter Buttons
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            categoryButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    categoryButtons.forEach(b => {
+                        b.classList.remove('btn-primary');
+                        b.classList.add('btn-secondary');
+                    });
+                    btn.classList.add('btn-primary');
+                    btn.classList.remove('btn-secondary');
+                    currentCategory = btn.getAttribute('data-category');
+                    renderMenu();
+                });
+            });
+
+            // Review Form Submission
+            document.getElementById('review-form').addEventListener('submit', handleReviewSubmit);
+        });
+
+        async function loadRestaurantDetails() {
+            try {
+                const rest = await apiRequest(`restaurants/${restaurantId}/`);
+                document.getElementById('restaurant-name').textContent = rest.name;
+                document.getElementById('restaurant-address').textContent = rest.address;
+                document.getElementById('restaurant-cuisine').textContent = rest.cuisine;
+                document.getElementById('restaurant-rating').textContent = rest.rating || '0.0';
+                
+                const banner = document.getElementById('restaurant-img');
+                if (rest.image) {
+                    banner.src = rest.image;
+                    banner.style.display = 'block';
+                } else {
+                    banner.src = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=600';
+                    banner.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to load restaurant details.', 'danger');
+            }
+        }
+
+        async function loadMenu() {
+            try {
+                allFoodItems = await apiRequest(`restaurants/${restaurantId}/menu/`);
+                renderMenu();
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to load menu.', 'danger');
+            }
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-items-container');
+            container.innerHTML = '';
+
+            const filteredItems = currentCategory === 'All' 
+                ? allFoodItems 
+                : allFoodItems.filter(item => item.category === currentCategory);
+
+            if (filteredItems.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <p>No food items available in this category.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card menu-item-card';
+                
+                const foodImg = item.image ? item.image : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=300';
+                
+                card.innerHTML = `
+                    <img class="menu-item-img" src="${foodImg}" alt="${item.name}">
+                    <div>
+                        <h3 style="font-size: 18px; margin-bottom: 6px;">${item.name}</h3>
+                        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 8px;">${item.description || 'No description available.'}</p>
+                        <span class="badge badge-success" style="font-size: 10px;">${item.category}</span>
+                    </div>
+                    <div class="menu-item-actions">
+                        <span class="price-tag">₹${parseFloat(item.price).toFixed(2)}</span>
+                        <div class="quantity-selector">
+                            <button class="qty-btn" onclick="adjustQty(this, -1)">-</button>
+                            <span class="qty-number" id="qty-${item.id}">1</span>
+                            <button class="qty-btn" onclick="adjustQty(this, 1)">+</button>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="addToCart(${item.id})" style="width: 100%;">
+                            Add To Cart
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function adjustQty(btn, change) {
+            const numSpan = btn.parentElement.querySelector('.qty-number');
+            let qty = parseInt(numSpan.textContent) + change;
+            if (qty < 1) qty = 1;
+            numSpan.textContent = qty;
+        }
+
+        async function addToCart(itemId) {
+            const user = getUserInfo();
+            if (!user) {
+                showToast('Please login to add items to your cart.', 'warning');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1200);
+                return;
+            }
+
+            const qtySpan = document.getElementById(`qty-${itemId}`);
+            const quantity = parseInt(qtySpan.textContent);
+
+            try {
+                // Endpoint POST /api/cart/add
+                await apiRequest('cart/add', {
+                    method: 'POST',
+                    body: JSON.stringify({ food_item: itemId, quantity })
+                });
+
+                showToast('Item added to cart successfully!', 'success');
+                updateCartBadge(); // Refresh header badge count
+                
+                // Reset quantity counter back to 1
+                qtySpan.textContent = '1';
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'Failed to add item to cart.', 'danger');
+            }
+        }
+
+        async function loadReviews() {
+            const container = document.getElementById('reviews-list-container');
+            container.innerHTML = '';
+            
+            try {
+                const reviews = await apiRequest(`restaurants/${restaurantId}/reviews/`);
+                if (reviews.length === 0) {
+                    container.innerHTML = `
+                        <div style="color: var(--text-secondary); padding: 20px 0;">
+                            No reviews yet. Be the first to share your thoughts!
+                        </div>
+                    `;
+                    return;
+                }
+
+                reviews.forEach(r => {
+                    let stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+                    const div = document.createElement('div');
+                    div.className = 'review-item';
+                    div.innerHTML = `
+                        <div class="review-item-header">
+                            <strong>${r.user_username}</strong>
+                            <span class="review-stars">${stars}</span>
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 14px;">${r.comment}</p>
+                        <small style="color: var(--text-muted); font-size: 12px; display:block; margin-top:6px;">
+                            ${new Date(r.created_at).toLocaleDateString()}
+                        </small>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = '<div style="color: var(--danger);">Failed to load reviews.</div>';
+            }
+        }
+
+        async function handleReviewSubmit(e) {
+            e.preventDefault();
+            const user = getUserInfo();
+            if (!user) {
+                showToast('Please login to post a review.', 'warning');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1000);
+                return;
+            }
+
+            const rating = document.getElementById('review-rating').value;
+            const comment = document.getElementById('review-comment').value;
+
+            try {
+                await apiRequest(`restaurants/${restaurantId}/reviews/`, {
+                    method: 'POST',
+                    body: JSON.stringify({ rating: parseInt(rating), comment })
+                });
+
+                showToast('Review submitted successfully!', 'success');
+                document.getElementById('review-comment').value = '';
+                
+                // Reload reviews and restaurant details to update rating averages
+                loadRestaurantDetails();
+                loadReviews();
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'Failed to submit review.', 'danger');
+            }
+        }
+    </script>
+</body>
+</html>
